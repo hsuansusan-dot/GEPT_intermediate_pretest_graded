@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-TW">
 <head>
-  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>115-1全民英檢中級（初試）成績查詢</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
@@ -77,7 +79,7 @@
   <h2>115-1全民英檢中級（初試）<br>成績查詢系統</h2>
   <div class="form-group">
     <label for="studentName">學生姓名</label>
-    <input type="text" id="studentName" placeholder="請輸入完整姓名">
+    <input type="text" id="studentName" placeholder="請輸入完整姓名" onkeypress="handleKeyPress(event)">
   </div>
   <button id="submitBtn" onclick="searchGrade()">查詢成績</button>
   
@@ -85,13 +87,27 @@
 </div>
 
 <script>
+  // ↓↓↓ 請將下方引號內的文字替換為你的 Google Apps Script 網頁應用程式網址 ↓↓↓
+  const GAS_URL = "你的GAS網址貼在這裡";
+
+  function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+      searchGrade();
+    }
+  }
+
   function searchGrade() {
-    const studentName = document.getElementById('studentName').value;
+    const studentName = document.getElementById('studentName').value.trim();
     const btn = document.getElementById('submitBtn');
     const resultDiv = document.getElementById('result');
 
-    if (!studentName.trim()) {
+    if (!studentName) {
       resultDiv.innerHTML = '<p class="error">請輸入學生姓名</p>';
+      return;
+    }
+
+    if (GAS_URL === "你的GAS網址貼在這裡" || !GAS_URL.startsWith("https://")) {
+      resultDiv.innerHTML = '<p class="error">系統尚未設定正確的 GAS 網址</p>';
       return;
     }
 
@@ -99,8 +115,14 @@
     btn.innerText = '查詢中...';
     resultDiv.innerHTML = '';
 
-    google.script.run
-      .withSuccessHandler(function(response) {
+    const requestUrl = `${GAS_URL}?name=${encodeURIComponent(studentName)}`;
+
+    fetch(requestUrl, {
+      method: 'GET',
+      redirect: 'follow'
+    })
+      .then(res => res.json())
+      .then(response => {
         btn.disabled = false;
         btn.innerText = '查詢成績';
         
@@ -123,12 +145,12 @@
           resultDiv.innerHTML = `<p class="error">${response.message}</p>`;
         }
       })
-      .withFailureHandler(function(error) {
+      .catch(error => {
+        console.error('Error:', error);
         btn.disabled = false;
         btn.innerText = '查詢成績';
-        resultDiv.innerHTML = '<p class="error">系統發生錯誤，請稍後再試</p>';
-      })
-      .getGrade(studentName);
+        resultDiv.innerHTML = '<p class="error">連線失敗，請確認 GAS 部署權限是否設為「所有人」</p>';
+      });
   }
 </script>
 
