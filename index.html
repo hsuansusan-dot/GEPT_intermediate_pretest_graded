@@ -87,8 +87,7 @@
 </div>
 
 <script>
-  // ↓↓↓ 請將下方引號內的文字替換為你的 Google Apps Script 網頁應用程式網址 ↓↓↓
-  const GAS_URL = "你的GAS網址貼在這裡";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzXbqxtxDhFKLHw20iphof5QvhJe8pdOHFYAnYdQizjyMo6ttKX1ynZQ97TBTcb3M_e/exec";
 
   function handleKeyPress(event) {
     if (event.key === 'Enter') {
@@ -106,7 +105,7 @@
       return;
     }
 
-    if (GAS_URL === "https://script.google.com/macros/s/AKfycbzXbqxtxDhFKLHw20iphof5QvhJe8pdOHFYAnYdQizjyMo6ttKX1ynZQ97TBTcb3M_e/exec" || !GAS_URL.startsWith("https://")) {
+    if (GAS_URL === "你的GAS網址貼在這裡" || !GAS_URL.startsWith("https://")) {
       resultDiv.innerHTML = '<p class="error">系統尚未設定正確的 GAS 網址</p>';
       return;
     }
